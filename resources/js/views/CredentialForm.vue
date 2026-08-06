@@ -11,8 +11,25 @@
         <div class="form__field">
             <input v-model="credential.username" type="text" name="username" placeholder="Username" maxlength="100">
         </div>
-        <div class="form__field">
-            <input v-model="credential.password" type="password" name="password" placeholder="Password" maxlength="100">
+        <div class="form__field form__field--password">
+            <div class="form__input-wrapper">
+                <svg class="form__input-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <input v-model="credential.password" :type="showPassword ? 'text' : 'password'" name="password" placeholder="Password" maxlength="100">
+            </div>
+            <button type="button" class="button button--merged" :title="showPassword ? 'Hide password' : 'Show password'" @click="showPassword = !showPassword">
+                <svg v-if="showPassword" class="button__logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <svg v-else class="button__logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M10.6 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a15.8 15.8 0 0 1-3.2 4.1M6.7 6.7C4 8.5 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 3.4-.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9.9 10a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
         </div>
         <div class="form__buttons">
             <button 
@@ -62,6 +79,7 @@ export default defineComponent({
             app: "",
             csrfmiddlewaretoken: csrfToken?csrfToken:""
         });
+        const showPassword = ref<boolean>(false);
 
         watch(props, ()=>{
             if(props.credential){
@@ -119,6 +137,7 @@ export default defineComponent({
 
         return {
             credential,
+            showPassword,
             disableSubmit,
             saveCredential,
             destroyCredential

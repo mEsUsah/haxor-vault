@@ -12,6 +12,41 @@
             border: 1px solid black;
             font-size: 16px;
         }
+        &--password{
+            flex-direction: row;
+            align-items: stretch;
+
+            .form__input-wrapper{
+                position: relative;
+                flex: 1;
+                display: flex;
+                align-items: center;
+
+                input{
+                    width: 100%;
+                    padding-left: 34px;
+                    border-radius: 4px 0 0 4px;
+                    border-right: none;
+                }
+            }
+            .form__input-icon{
+                position: absolute;
+                left: 8px;
+                width: 18px;
+                height: 18px;
+                color: #757575;
+                pointer-events: none;
+            }
+            .button--merged{
+                margin: 0;
+                padding: 0 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 0 4px 4px 0;
+                border: 1px solid black;
+            }
+        }
     }
     &__buttons{
         display: flex;
