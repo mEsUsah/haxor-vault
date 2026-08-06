@@ -16,10 +16,7 @@
         </div>
         <div class="form__field form__field--password">
             <div class="form__input-wrapper">
-                <svg class="form__input-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/>
-                    <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2"/>
-                </svg>
+                <img class="form__input-icon" :src="assets.passwordLogo" alt="password">
                 <input v-model="credential.password" :type="showPassword ? 'text' : 'password'" name="password" placeholder="Password" maxlength="100">
             </div>
             <button type="button" class="button button--merged" :title="showPassword ? 'Hide password' : 'Show password'" @click="showPassword = !showPassword">
@@ -88,6 +85,7 @@ export default defineComponent({
         // Asset setup
         const assets: object = reactive({
             userLogo: <string>staticPath + 'icons/user--white.png',
+            passwordLogo: <string>staticPath + 'icons/key--white-v3.png',
         });
 
         watch(props, ()=>{
