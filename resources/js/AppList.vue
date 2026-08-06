@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="section__hedline">
+        <div class="section__hedline headline__buttons--single-row">
             <div class="section__hedline-text">
                 <button type="button" class="button button--icon button--icon-labeled" @click="showPasswordGenerator = true">
                     <img class="button__logo" :src="assets.sparkleIcon" alt="">
