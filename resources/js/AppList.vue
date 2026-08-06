@@ -2,7 +2,7 @@
     <div>
         <div class="search__wrapper">
             <div class="form__field">
-                <input v-model="search" type="text" name="name" placeholder="Search">
+                <input ref="searchInput" v-model="search" type="text" name="name" placeholder="Search">
             </div>
         </div>
         <div v-for="app in filteredApps">
@@ -53,6 +53,7 @@ export default defineComponent({
         // View setup
         const apps = ref<App[]>([]);
         const search = ref<string>('');
+        const searchInput = ref<HTMLInputElement | null>(null);
         
         // Asset setup
         const assets: object = reactive({
@@ -89,12 +90,14 @@ export default defineComponent({
 
         onMounted(() => {
             getData();
+            searchInput.value?.focus();
         });
 
         return {
             apps,
             assets,
             search,
+            searchInput,
             filteredApps,
             getAppUrl,
         }
