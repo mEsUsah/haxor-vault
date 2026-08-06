@@ -30,9 +30,8 @@ footer{
 .section{
     &__hedline{
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         justify-content: space-between;
-        align-items: center;
         line-break: anywhere;
         h1{
             margin: 0;

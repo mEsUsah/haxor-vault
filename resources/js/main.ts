@@ -1,9 +1,17 @@
 import { createApp } from 'vue';
+import Home from './Home.vue';
 import AppList from './AppList.vue';
 import AppCreate from './AppCreate.vue';
 import AppDetails from './AppDetails.vue';
 import CredentialCreate from './CredentialCreate.vue';
 import CredentialDetails from './CredentialDetails.vue';
+
+// Home
+const homeMountPoint = document.getElementById("vueHome");
+if(homeMountPoint){
+    const home = createApp(Home);
+    home.mount(homeMountPoint);
+}
 
 // Dashboard
 const appListMountPoint = document.getElementById("vueAppsList");
