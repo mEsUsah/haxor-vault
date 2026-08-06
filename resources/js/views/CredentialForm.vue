@@ -35,7 +35,21 @@
                     <path d="M9.9 10a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </button>
+            <button type="button" class="button button--merged" title="Generate password" @click="showPasswordGenerator = true">
+                <svg class="button__logo" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 6C9 8.38 11.38 13 16 13C11.38 13 9 17.62 9 20C9 17.62 6.62 13 2 13C6.62 13 9 8.38 9 6Z"/>
+                    <path d="M18 2.5C18 3.69 19.19 6 21.5 6C19.19 6 18 8.31 18 9.5C18 8.31 16.81 6 14.5 6C16.81 6 18 3.69 18 2.5Z"/>
+                    <path d="M20 11.2C20 11.81 20.61 13 21.8 13C20.61 13 20 14.19 20 14.8C20 14.19 19.39 13 18.2 13C19.39 13 20 11.81 20 11.2Z"/>
+                </svg>
+            </button>
         </div>
+
+        <PasswordGeneratorModal
+            :show="showPasswordGenerator"
+            @close="showPasswordGenerator = false"
+            @use="credential.password = $event"
+        ></PasswordGeneratorModal>
+
         <div class="form__buttons">
             <button 
                 :disabled="disableSubmit"
@@ -55,9 +69,13 @@ import { defineComponent, PropType, onMounted, ref, reactive, computed, watch } 
 import { App, CredentialSchema } from '../components/interfaces.ts';
 import { validateCredentialSchema } from '../components/validateCredentialSchema.ts';
 import { staticPath } from '../config.ts';
+import PasswordGeneratorModal from './PasswordGeneratorModal.vue';
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
 export default defineComponent({
+    components: {
+        PasswordGeneratorModal
+    },
     props: {
         apps: {
             type: Array as PropType<App[]>,
@@ -86,6 +104,7 @@ export default defineComponent({
             csrfmiddlewaretoken: csrfToken?csrfToken:""
         });
         const showPassword = ref<boolean>(false);
+        const showPasswordGenerator = ref<boolean>(false);
 
         // Asset setup
         const assets: object = reactive({
@@ -157,6 +176,7 @@ export default defineComponent({
         return {
             credential,
             showPassword,
+            showPasswordGenerator,
             assets,
             selectedApp,
             disableSubmit,

@@ -1,0 +1,90 @@
+.modal{
+    &__backdrop{
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+    }
+    &__dialog{
+        background-color: white;
+        border-radius: 6px;
+        padding: 16px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: rgba(0, 0, 0, 0.3) 0px 19px 38px, rgba(0, 0, 0, 0.22) 0px 15px 12px;
+    }
+    &__header{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+    &__title{
+        margin: 0;
+        font-size: 20px;
+    }
+    &__close{
+        background: none;
+        border: none;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+    }
+    &__generated-password-wrapper{
+        display: flex;
+        align-items: stretch;
+        margin-top: 16px;
+    }
+    &__generated-password{
+        flex: 1;
+        width: 100%;
+        padding: 6px;
+        border-radius: 4px 0 0 4px;
+        background-color: white;
+        border: 1px solid black;
+        border-right: none;
+        font-size: 16px;
+        text-align: center;
+    }
+    &__copy-button{
+        margin: 0;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0 4px 4px 0;
+        border: 1px solid black;
+        position: relative;
+    }
+    &__field{
+        display: flex;
+        flex-direction: column;
+        margin-top: 16px;
+
+        input[type=range]{
+            width: 100%;
+        }
+    }
+    &__checkboxes{
+        display: flex;
+        flex-direction: column;
+        margin-top: 16px;
+    }
+    &__checkbox{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    &__warning{
+        color: $color-red;
+        margin: 16px 0 0;
+    }
+}
