@@ -1,10 +1,31 @@
 <template>
     <div>
+        <div class="section__hedline">
+            <div class="section__hedline-text">
+                <button type="button" class="button button--icon button--icon-labeled" @click="showPasswordGenerator = true">
+                    <svg class="button__logo" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 6C9 8.38 11.38 13 16 13C11.38 13 9 17.62 9 20C9 17.62 6.62 13 2 13C6.62 13 9 8.38 9 6Z"/>
+                        <path d="M18 2.5C18 3.69 19.19 6 21.5 6C19.19 6 18 8.31 18 9.5C18 8.31 16.81 6 14.5 6C16.81 6 18 3.69 18 2.5Z"/>
+                        <path d="M20 11.2C20 11.81 20.61 13 21.8 13C20.61 13 20 14.19 20 14.8C20 14.19 19.39 13 18.2 13C19.39 13 20 11.81 20 11.2Z"/>
+                    </svg>
+                    Generate password
+                </button>
+            </div>
+            <a href="/app/create" class="button button--danger">&plus; Add app</a>
+        </div>
+        <hr>
+
         <div class="search__wrapper">
             <div class="form__field">
                 <input ref="searchInput" v-model="search" type="text" name="name" placeholder="Search">
             </div>
         </div>
+
+        <PasswordGeneratorModal
+            :show="showPasswordGenerator"
+            standalone
+            @close="showPasswordGenerator = false"
+        ></PasswordGeneratorModal>
         <div v-for="app in filteredApps">
             <div class="app-item__wrapper">
                 <div class="app-item__headline">
@@ -43,16 +64,19 @@ import { App } from './components/interfaces.ts';
 import { getApps } from './components/appCRUD.ts'
 import CredentialList from './views/CredentialList.vue';
 import AppItemFooter from './views/AppItemFooter.vue'
+import PasswordGeneratorModal from './views/PasswordGeneratorModal.vue';
 
 export default defineComponent({
     components: {
         CredentialList,
-        AppItemFooter
+        AppItemFooter,
+        PasswordGeneratorModal
     },
     setup() {
         // View setup
         const apps = ref<App[]>([]);
         const search = ref<string>('');
+        const showPasswordGenerator = ref<boolean>(false);
         const searchInput = ref<HTMLInputElement | null>(null);
         
         // Asset setup
@@ -100,6 +124,7 @@ export default defineComponent({
             assets,
             search,
             searchInput,
+            showPasswordGenerator,
             filteredApps,
             getAppUrl,
         }

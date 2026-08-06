@@ -36,9 +36,15 @@
         flex-direction: row;
         justify-content: center;
         align-items: center;
+        gap: 6px;
         font-size: unset;
         margin-right: 6px;
         position: relative;
+    }
+    &--icon-labeled{
+        padding: 4px 12px;
+        font-size: 20px;
+        font-weight: 500;
     }
     
     &:disabled{
