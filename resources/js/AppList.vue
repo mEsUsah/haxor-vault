@@ -4,7 +4,7 @@
             <div class="section__hedline-text">
                 <button type="button" class="button button--icon button--icon-labeled" @click="showPasswordGenerator = true">
                     <img class="button__logo" :src="assets.sparkleIcon" alt="">
-                    Generate password
+                    Generate 
                 </button>
             </div>
             <a href="/app/create" class="button button--danger">&plus; Add app</a>
