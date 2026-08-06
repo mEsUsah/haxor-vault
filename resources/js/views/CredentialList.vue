@@ -1,6 +1,6 @@
 <template>
     <div v-if="credentials?.length" class="app-item__content">
-        <div class="app-item__credential-wrapper" v-for="credential in credentials" :key="credential.id">
+        <div class="app-item__credential-wrapper" v-for="credential in sortedCredentials" :key="credential.id">
             <button class="button button--icon"
                 title="Click to copy username to clipboard"
                 @click="copyToClipboard(credential.username, 'button-username-' + credential.id)">
@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, reactive } from 'vue';
+import { defineComponent, PropType, reactive, computed } from 'vue';
 import { staticPath } from '../config.ts';
 import { copyToClipboard } from '../components/utils.ts';
 import { Credential } from '../components/interfaces.ts';
@@ -37,12 +37,33 @@ export default defineComponent({
             required: false
         }
     },
-    setup() {
+    setup(props) {
         // Asset setup
         const assets: object = reactive({
             settingsLogo: <string>staticPath + 'icons/settings--white.png',
             userLogo: <string>staticPath + 'icons/user--white.png',
             passwordLogo: <string>staticPath + 'icons/key--white-v3.png',
+        });
+
+        /**
+         * Sort credentials by username.
+         *
+         * Usernames that are e-mail addresses are sorted by domain first,
+         * so accounts on the same domain are grouped together, then by
+         * the full username (e.g. a@a.com before b@a.com).
+         */
+        const sortedCredentials = computed(() => {
+            return [...(props.credentials ?? [])].sort((a, b) => {
+                const domainA = a.username.split('@')[1] ?? '';
+                const domainB = b.username.split('@')[1] ?? '';
+
+                const domainCompare = domainA.localeCompare(domainB);
+                if (domainCompare !== 0) {
+                    return domainCompare;
+                }
+
+                return a.username.localeCompare(b.username);
+            });
         });
 
         /**
@@ -57,6 +78,7 @@ export default defineComponent({
 
         return {
             assets,
+            sortedCredentials,
             getCredentialUrl,
             copyToClipboard,
         }
