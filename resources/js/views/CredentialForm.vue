@@ -51,7 +51,7 @@
         ></PasswordGeneratorModal>
 
         <div class="form__buttons">
-            <button 
+            <button
                 :disabled="disableSubmit"
                 @click="saveCredential"
                 type="submit" class="button">Save</button>
@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, onMounted, ref, reactive, computed, watch } from 'vue';
+import { defineComponent, PropType, onMounted, onUnmounted, ref, reactive, computed, watch } from 'vue';
 import { App, CredentialSchema } from '../components/interfaces.ts';
 import { validateCredentialSchema } from '../components/validateCredentialSchema.ts';
 import { staticPath } from '../config.ts';
@@ -105,6 +105,11 @@ export default defineComponent({
         });
         const showPassword = ref<boolean>(false);
         const showPasswordGenerator = ref<boolean>(false);
+        const originalCredential = reactive({
+            username: "",
+            password: "",
+            app: "",
+        });
 
         // Asset setup
         const assets: object = reactive({
@@ -124,15 +129,50 @@ export default defineComponent({
                 credential.username = props.credential.username;
                 credential.password = props.credential.password;
                 credential.app = props.credential.app.id;
+                originalCredential.username = props.credential.username;
+                originalCredential.password = props.credential.password;
+                originalCredential.app = props.credential.app.id;
             }
             // Get app id from url param, if the app is not set.
             if(props.apps && !credential.app){
                 credential.app = getAppFromUrl();
             }
         });
-        
+
+        const hasChanges = computed(()=>{
+            return credential.username !== originalCredential.username
+                || credential.password !== originalCredential.password
+                || credential.app !== originalCredential.app;
+        });
+
         const disableSubmit = computed(()=>{
+            if(!props.newCredential && !hasChanges.value){
+                return true;
+            }
             return !validateCredentialSchema(credential);
+        });
+
+        /**
+         * Handle the "beforeunload" event, warning the user about unsaved
+         * changes when they try to leave the page (close the tab, refresh,
+         * navigate to a typed-in URL, or click any link on the page).
+         *
+         * @param {BeforeUnloadEvent} event
+         * @returns {void}
+         */
+        function warnBeforeUnload(event: BeforeUnloadEvent): void {
+            if (hasChanges.value) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        }
+
+        onMounted(() => {
+            window.addEventListener('beforeunload', warnBeforeUnload);
+        });
+
+        onUnmounted(() => {
+            window.removeEventListener('beforeunload', warnBeforeUnload);
         });
 
         /**
