@@ -36,8 +36,10 @@ export async function createCredential(data: CredentialSchema): Promise<Credenti
     return new Promise((resolve, reject) => {
         const url = api_host + api_credentials;
 
-        // Escape reactivity to prevent form from showing encrypted data.
-        let formData = toRaw(data);
+        // Clone before encrypting, so this doesn't mutate the form's own
+        // reactive state in place (toRaw only strips the reactivity wrapper -
+        // it still returns the same underlying object as the caller's).
+        let formData = { ...toRaw(data) };
         formData = encryptCredentialSchema(formData, getMasterPassword())
 
         axios.post(url, formData, {
@@ -66,8 +68,10 @@ export async function updateCredential(id: string, data: CredentialSchema): Prom
     return new Promise((resolve, reject) => {
         const url = api_host + api_credentials + "/" + id;
 
-        // Escape reactivity to prevent form from showing encrypted data.
-        let formData = toRaw(data);
+        // Clone before encrypting, so this doesn't mutate the form's own
+        // reactive state in place (toRaw only strips the reactivity wrapper -
+        // it still returns the same underlying object as the caller's).
+        let formData = { ...toRaw(data) };
         formData = encryptCredentialSchema(formData, getMasterPassword())
 
         axios.post(url, formData, {
@@ -98,8 +102,10 @@ export async function deleteCredential(id: string, data: CredentialSchema): Prom
     return new Promise((resolve, reject) => {
         const url = api_host + api_credentials + "/" + id + "/delete";
 
-        // Escape reactivity to prevent form from showing encrypted data.
-        let formData = toRaw(data);
+        // Clone before encrypting, so this doesn't mutate the form's own
+        // reactive state in place (toRaw only strips the reactivity wrapper -
+        // it still returns the same underlying object as the caller's).
+        let formData = { ...toRaw(data) };
         formData = encryptCredentialSchema(formData, getMasterPassword())
 
         axios.post(url, formData, {

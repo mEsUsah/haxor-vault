@@ -1,5 +1,5 @@
 <template>
-    <form class="form__wrapper">
+    <form class="form__wrapper" @submit.prevent="saveCredential">
         <div class="form__field">
             <div class="form__input-wrapper">
                 <img v-if="selectedApp?.apptype.name == 'Website'" class="form__input-icon form__input-icon--web" :src="assets.webLogo" alt="app">
@@ -41,7 +41,6 @@
         <div class="form__buttons">
             <button
                 :disabled="disableSubmit"
-                @click="saveCredential"
                 type="submit" class="button">Save</button>
             <a href="/dashboard" class="button button--nautral">Back</a>
             <a class="button button--danger"
@@ -175,6 +174,12 @@ export default defineComponent({
         function saveCredential(event: Event): void{
             event.preventDefault();
             if(validateCredentialSchema(credential)){
+                // Snapshot before emitting: saving encrypts credential.username/password
+                // in place (see encryptCredentialSchema), so reading them back off
+                // `credential` afterwards would capture ciphertext, not what was saved.
+                originalCredential.username = credential.username;
+                originalCredential.password = credential.password;
+                originalCredential.app = credential.app;
                 ctx.emit("saveCredential", credential);
             }
         }
