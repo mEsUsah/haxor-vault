@@ -9,7 +9,10 @@
             </select>
         </div>
         <div class="form__field">
-            <input v-model="credential.username" type="text" name="username" placeholder="Username" maxlength="100">
+            <div class="form__input-wrapper">
+                <img class="form__input-icon" :src="assets.userLogo" alt="user">
+                <input v-model="credential.username" type="text" name="username" placeholder="Username" maxlength="100">
+            </div>
         </div>
         <div class="form__field form__field--password">
             <div class="form__input-wrapper">
@@ -49,6 +52,7 @@
 import { defineComponent, PropType, onMounted, ref, reactive, computed, watch } from 'vue';
 import { App, CredentialSchema } from '../components/interfaces.ts';
 import { validateCredentialSchema } from '../components/validateCredentialSchema.ts';
+import { staticPath } from '../config.ts';
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
 export default defineComponent({
@@ -80,6 +84,11 @@ export default defineComponent({
             csrfmiddlewaretoken: csrfToken?csrfToken:""
         });
         const showPassword = ref<boolean>(false);
+
+        // Asset setup
+        const assets: object = reactive({
+            userLogo: <string>staticPath + 'icons/user--white.png',
+        });
 
         watch(props, ()=>{
             if(props.credential){
@@ -138,6 +147,7 @@ export default defineComponent({
         return {
             credential,
             showPassword,
+            assets,
             disableSubmit,
             saveCredential,
             destroyCredential
