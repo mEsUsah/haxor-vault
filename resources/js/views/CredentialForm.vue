@@ -1,12 +1,17 @@
 <template>
     <form class="form__wrapper">
         <div class="form__field">
-            <select name="apptype" v-model="credential.app">
-                <option value="" disabled>Select app:</option>
-                <option v-for="app in apps" :value="app.id">
-                    {{ app.name }}
-                </option>
-            </select>
+            <div class="form__input-wrapper">
+                <img v-if="selectedApp?.apptype.name == 'Website'" class="form__input-icon form__input-icon--web" :src="assets.webLogo" alt="app">
+                <img v-if="selectedApp?.apptype.name == 'Game'" class="form__input-icon" :src="assets.gameLogo" alt="app">
+                <img v-if="selectedApp?.apptype.name == 'Mobile app'" class="form__input-icon" :src="assets.mobileLogo" alt="app">
+                <select name="apptype" v-model="credential.app">
+                    <option value="" disabled>Select app:</option>
+                    <option v-for="app in apps" :value="app.id">
+                        {{ app.name }}
+                    </option>
+                </select>
+            </div>
         </div>
         <div class="form__field">
             <div class="form__input-wrapper">
@@ -86,6 +91,13 @@ export default defineComponent({
         const assets: object = reactive({
             userLogo: <string>staticPath + 'icons/user--white.png',
             passwordLogo: <string>staticPath + 'icons/key--white-v3.png',
+            webLogo: <string>staticPath + 'icons/globe--black.svg',
+            gameLogo: <string>staticPath + 'icons/game--black.png',
+            mobileLogo: <string>staticPath + 'icons/mobile--black.png',
+        });
+
+        const selectedApp = computed(() => {
+            return props.apps?.find(app => app.id === credential.app);
         });
 
         watch(props, ()=>{
@@ -146,6 +158,7 @@ export default defineComponent({
             credential,
             showPassword,
             assets,
+            selectedApp,
             disableSubmit,
             saveCredential,
             destroyCredential

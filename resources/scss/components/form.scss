@@ -17,7 +17,7 @@
             display: flex;
             align-items: center;
 
-            input{
+            input, select{
                 width: 100%;
                 padding-left: 34px;
             }
@@ -29,6 +29,11 @@
             height: 18px;
             color: #757575;
             pointer-events: none;
+        }
+        .form__input-icon--web{
+            width: 24px;
+            height: 24px;
+            left: 5px;
         }
         img.form__input-icon{
             filter: brightness(0) invert(46%);
