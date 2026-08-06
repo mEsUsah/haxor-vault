@@ -76,7 +76,9 @@ export default defineComponent({
          * Filter displayed apps based on search input.
          */
         const filteredApps = computed(() => {
-            return apps.value.filter(app => app.name.toLowerCase().includes(search.value.toLowerCase()));
+            return apps.value
+                .filter(app => app.name.toLowerCase().includes(search.value.toLowerCase()))
+                .sort((a, b) => a.name.localeCompare(b.name));
         });
 
         /**
