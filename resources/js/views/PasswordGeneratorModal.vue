@@ -11,10 +11,7 @@
                     <input class="modal__generated-password" type="text" readonly :value="generatedPassword">
                     <button type="button" class="button button--icon modal__copy-button" title="Copy to clipboard" :disabled="!generatedPassword" @click="copyGeneratedPassword">
                         <span id="passwordGeneratorCopyTarget">
-                            <svg class="button__logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-                                <path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="2"/>
-                            </svg>
+                            <img class="button__logo" :src="assets.copyIcon" alt="">
                         </span>
                     </button>
                 </div>
@@ -48,12 +45,7 @@
 
             <div class="form__buttons">
                 <button type="button" class="button button--icon" title="Refresh" @click="regenerate">
-                    <svg class="button__logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M21 4v6h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M3 20v-6h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M20.49 9A9 9 0 0 0 5.6 5.6L3 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M3.51 15a9 9 0 0 0 14.85 3.36L21 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                    <img class="button__logo" :src="assets.refreshIcon" alt="">
                 </button>
                 <button v-if="!standalone" type="button" class="button button--nautral" :disabled="!generatedPassword" @click="usePassword">Use</button>
                 <a class="button button--danger" @click="close">Cancel</a>
@@ -63,9 +55,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, watch } from 'vue';
+import { defineComponent, ref, reactive, watch } from 'vue';
 import { generatePassword } from '../components/passwordGenerator.ts';
 import { copyToClipboard } from '../components/utils.ts';
+import { staticPath } from '../config.ts';
 
 export default defineComponent({
     props: {
@@ -90,6 +83,12 @@ export default defineComponent({
         const includeNumbers = ref<boolean>(true);
         const includeSymbols = ref<boolean>(false);
         const generatedPassword = ref<string>('');
+
+        // Asset setup
+        const assets: object = reactive({
+            copyIcon: <string>staticPath + 'icons/copy--white.svg',
+            refreshIcon: <string>staticPath + 'icons/refresh--white.svg',
+        });
 
         /**
          * Generate a new password from the current settings.
@@ -153,6 +152,7 @@ export default defineComponent({
             includeNumbers,
             includeSymbols,
             generatedPassword,
+            assets,
             regenerate,
             usePassword,
             copyGeneratedPassword,

@@ -3,11 +3,7 @@
         <div class="section__hedline">
             <div class="section__hedline-text">
                 <button type="button" class="button button--icon button--icon-labeled" @click="showPasswordGenerator = true">
-                    <svg class="button__logo" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M9 6C9 8.38 11.38 13 16 13C11.38 13 9 17.62 9 20C9 17.62 6.62 13 2 13C6.62 13 9 8.38 9 6Z"/>
-                        <path d="M18 2.5C18 3.69 19.19 6 21.5 6C19.19 6 18 8.31 18 9.5C18 8.31 16.81 6 14.5 6C16.81 6 18 3.69 18 2.5Z"/>
-                        <path d="M20 11.2C20 11.81 20.61 13 21.8 13C20.61 13 20 14.19 20 14.8C20 14.19 19.39 13 18.2 13C19.39 13 20 11.81 20 11.2Z"/>
-                    </svg>
+                    <img class="button__logo" :src="assets.sparkleIcon" alt="">
                     Generate password
                 </button>
             </div>
@@ -84,6 +80,7 @@ export default defineComponent({
             webLogo: <string>staticPath + 'icons/globe--black.svg',
             gameLogo: <string>staticPath + 'icons/game--black.png',
             mobileLogo: <string>staticPath + 'icons/mobile--black.png',
+            sparkleIcon: <string>staticPath + 'icons/sparkle--white.svg',
         });
 
         /**
