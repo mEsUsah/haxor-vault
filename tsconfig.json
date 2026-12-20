@@ -13,24 +13,6 @@
           "@/*": [
             "./*"
           ],
-          "@s:rest_framework/*": [
-            "./.venv/lib/python3.14/site-packages/rest_framework/static/rest_framework/*"
-          ],
-          "@t:rest_framework/*": [
-            "./.venv/lib/python3.14/site-packages/rest_framework/templates/rest_framework/*"
-          ],
-          "@s:corsheaders/*": [
-            "./.venv/lib/python3.14/site-packages/corsheaders/static/corsheaders/*"
-          ],
-          "@t:corsheaders/*": [
-            "./.venv/lib/python3.14/site-packages/corsheaders/templates/corsheaders/*"
-          ],
-          "@s:storages/*": [
-            "./.venv/lib/python3.14/site-packages/storages/static/storages/*"
-          ],
-          "@t:storages/*": [
-            "./.venv/lib/python3.14/site-packages/storages/templates/storages/*"
-          ],
           "@s:jwtauth/*": [
             "./jwtauth/static/jwtauth/*"
           ],

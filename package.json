@@ -7,15 +7,18 @@
         "prod": "vite build"
     },
     "dependencies": {
-        "@types/node": "^20.12.8",
-        "@vitejs/plugin-vue": "^5.0.4",
         "argon2-browser": "^1.18.0",
         "axios": "^1.6.8",
         "crypto-js": "^4.2.0",
-        "django-vite-plugin": "^4.0.0",
-        "sass": "^1.75.0",
-        "typescript": "^5.4.5",
         "vue": "^3.4.26",
         "vue-recaptcha-v3": "^2.0.1"
+    },
+    "devDependencies": {
+        "@types/node": "^20.12.8",
+        "@vitejs/plugin-vue": "^5.0.4",
+        "django-vite-plugin": "^5.0.0",
+        "sass": "^1.75.0",
+        "typescript": "^5.4.5",
+        "vite": "^6.4.6"
     }
 }
