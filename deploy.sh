@@ -10,53 +10,91 @@
 # and swapped in.
 #
 # Usage: ./deploy.sh [--rebuild-venv]   (force a rebuild, e.g. after an OS upgrade)
+# Exit code: 0 on success, non-zero on any failure (errors go to stderr).
 #
 # One-time prerequisites:
 #   - build deps (as admin):  sudo apt-get install build-essential pkg-config default-libmysqlclient-dev
 #   - uv for the site user (as that user):  curl -LsSf https://astral.sh/uv/install.sh | sh
 #   - allow the restart (as admin, via visudo -f /etc/sudoers.d/site-<user>):
 #       <user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart site-<user>.service
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Error: deploy failed (exit $?) at line $LINENO: $BASH_COMMAND" >&2' ERR
 
 PYTHON_VERSION="3.14"
 
-SITE_USER="$(whoami)"
-SERVICE="site-$SITE_USER.service"
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-cd "$PROJECT_ROOT"
-
-if [[ ! -f manage.py || ! -f requirements.txt ]]; then
-    echo "Error: $PROJECT_ROOT does not look like a Django project (manage.py / requirements.txt missing)."
+fail() {
+    echo "Error: $*" >&2
     exit 1
-fi
-if [[ $SITE_USER != `stat -c %U "$PROJECT_ROOT"` ]]; then
-    echo "Error: run as the site user that owns $PROJECT_ROOT (`stat -c %U "$PROJECT_ROOT"`)."
-    exit 1
-fi
+}
 
-FORCE_REBUILD=false
-[[ "${1:-}" == "--rebuild-venv" ]] && FORCE_REBUILD=true
+# Everything runs inside main, so bash has read the whole script before `git pull`
+# can replace this file.
+main() {
+    local force_rebuild=false pulled=false arg
+    for arg in "$@"; do
+        case $arg in
+            --rebuild-venv) force_rebuild=true ;;
+            --pulled) pulled=true ;;  # internal: set when re-executed after git pull
+            *) fail "unknown argument: $arg (usage: $0 [--rebuild-venv])" ;;
+        esac
+    done
 
-export PATH="$HOME/.local/bin:$PATH"
-if ! systemctl cat "$SERVICE" >/dev/null 2>&1; then
-    echo "Error: systemd unit $SERVICE not found."
-    exit 1
-fi
-if ! command -v uv >/dev/null; then
-    echo "Error: uv is not installed for $SITE_USER. See the prerequisites at the top of $0."
-    exit 1
-fi
+    local site_user service project_root
+    site_user="$(whoami)"
+    service="site-$site_user.service"
+    project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+    cd "$project_root"
 
-git pull
+    [[ -f manage.py && -f requirements.txt ]] \
+        || fail "$project_root does not look like a Django project (manage.py / requirements.txt missing)."
+    [[ $site_user == "$(stat -c %U "$project_root")" ]] \
+        || fail "run as the site user that owns $project_root ($(stat -c %U "$project_root")), not $site_user."
 
-# Install, or upgrade to the latest patch release of, uv-managed Python
-uv python install "$PYTHON_VERSION"
-uv python upgrade "$PYTHON_VERSION"
-UV_PYTHON_DIR="$(uv python dir)"
+    export PATH="$HOME/.local/bin:$PATH"
+    systemctl cat "$service" >/dev/null 2>&1 || fail "systemd unit $service not found."
+    command -v uv >/dev/null || fail "uv is not installed for $site_user. See the prerequisites at the top of $0."
 
-# Venv is OK only if it runs Python $PYTHON_VERSION from uv's managed installs
+    if ! $pulled; then
+        local before
+        before="$(git hash-object deploy.sh)"
+        git pull
+        # Deploy script changed: run the new version for the rest of this deploy
+        if [[ "$(git hash-object deploy.sh)" != "$before" ]]; then
+            echo "deploy.sh changed, re-running the updated version..."
+            exec "$project_root/deploy.sh" --pulled "$@"
+        fi
+    fi
+
+    # Install, or upgrade to the latest patch release of, uv-managed Python
+    uv python install "$PYTHON_VERSION"
+    uv python upgrade "$PYTHON_VERSION"
+    local uv_python_dir
+    uv_python_dir="$(uv python dir)"
+
+    if $force_rebuild || ! venv_ok "$uv_python_dir"; then
+        echo "Building new venv with uv-managed Python $PYTHON_VERSION..."
+        # Build beside the live venv, so the running app is untouched until the swap.
+        # --relocatable keeps script shebangs relative, so the venv still works after mv.
+        rm -rf venv.new
+        uv venv --relocatable --managed-python --python "$PYTHON_VERSION" venv.new
+        uv pip install --python venv.new/bin/python -r requirements.txt
+        rm -rf venv.prev
+        [[ ! -e venv ]] || mv venv venv.prev
+        mv venv.new venv
+        echo "Previous venv kept as venv.prev (rollback: mv venv venv.bad && mv venv.prev venv && restart)"
+    else
+        uv pip install --python venv/bin/python -r requirements.txt
+    fi
+
+    venv/bin/python manage.py migrate --no-input
+    sudo -n /usr/bin/systemctl restart "$service"
+    systemctl is-active --quiet "$service" || fail "$service failed to start, see: journalctl -u $service"
+    echo "Deployed $project_root as $service with $(venv/bin/python --version)"
+}
+
+# Venv is OK only if it runs Python $PYTHON_VERSION from uv's managed installs ($1)
 venv_ok() {
-    [[ -x venv/bin/python ]] && venv/bin/python - "$PYTHON_VERSION" "$UV_PYTHON_DIR" <<'PY'
+    [[ -x venv/bin/python ]] && venv/bin/python - "$PYTHON_VERSION" "$1" <<'PY'
 import sys
 want, uv_dir = sys.argv[1], sys.argv[2].rstrip("/") + "/"
 ok = "%d.%d" % sys.version_info[:2] == want and sys.base_prefix.startswith(uv_dir)
@@ -64,22 +102,5 @@ sys.exit(0 if ok else 1)
 PY
 }
 
-if $FORCE_REBUILD || ! venv_ok; then
-    echo "Building new venv with uv-managed Python $PYTHON_VERSION..."
-    # Build beside the live venv, so the running app is untouched until the swap.
-    # --relocatable keeps script shebangs relative, so the venv still works after mv.
-    rm -rf venv.new
-    uv venv --relocatable --managed-python --python "$PYTHON_VERSION" venv.new
-    uv pip install --python venv.new/bin/python -r requirements.txt
-    rm -rf venv.prev
-    [[ ! -e venv ]] || mv venv venv.prev
-    mv venv.new venv
-    echo "Previous venv kept as venv.prev (rollback: mv venv venv.bad && mv venv.prev venv && restart)"
-else
-    uv pip install --python venv/bin/python -r requirements.txt
-fi
-
-venv/bin/python manage.py migrate --no-input
-sudo -n /usr/bin/systemctl restart "$SERVICE"
-systemctl is-active --quiet "$SERVICE" || { echo "Error: $SERVICE failed to start, see: journalctl -u $SERVICE"; exit 1; }
-echo "Deployed $PROJECT_ROOT as $SERVICE with `venv/bin/python --version`"
+main "$@"
+exit
