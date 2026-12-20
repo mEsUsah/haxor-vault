@@ -134,9 +134,10 @@ On the prod server, as the site user that owns the project directory (restarts `
 ./deploy.sh                 # git pull, deps, migrate, restart
 ./deploy.sh --rebuild-venv  # force a fresh venv, e.g. after an Ubuntu upgrade
 ```
-The venv (`venv/`) is always built with Python 3.14 from uv, installed in the site user's
-home, so it does not depend on the distro's Python. One-time setup is described at the
-top of `deploy.sh` (install uv, build deps, sudoers rule for restarting `site-<user>.service`).
+The venv (`venv/`) is always built with uv-managed Python 3.14 in the site user's home, so
+it doesn't depend on the distro's Python; each deploy upgrades it to the latest 3.14 patch.
+One-time setup is described at the top of `deploy.sh` (build deps, uv, sudoers rule for
+restarting `site-<user>.service`).
 
 # Cleanup / Uninstalling
 ## Uninstall 
