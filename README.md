@@ -4,7 +4,7 @@ and client-side hasing of password for authentication.
 
 
 # Getting Started (ddev)
-The recommended local setup is [ddev](https://ddev.com): Python 3.14 (installed with uv), Node 22 and MySQL 8.4.
+The recommended local setup is [ddev](https://ddev.com): Python 3.14 (installed with uv), Node 22 and PostgreSQL 18, as in production.
 
 ```bash
 # Create .env (DB_HOST/DB_DATABASE/DB_USER/DB_PASSWORD = db/db/db/db, DEBUG/DEV_MODE = True)
@@ -47,21 +47,14 @@ pip install -r requirements.txt
 npm install
 ```
 
-## MySQL / MariaDB setup
+## PostgreSQL setup
+The app runs on PostgreSQL (18 in production; DDEV runs the same). Without DDEV, create a user
+and a database it owns (`sudo -u postgres psql`):
 ```SQL
--- Crate DB
-CREATE DATABASE vaulthaxor;
-
--- Local database user
-CREATE USER vaulthaxor@localhost IDENTIFIED BY 'vaulthaxor';
-GRANT ALL PRIVILEGES ON vaulthaxor.* TO vaulthaxor@localhost;
-FLUSH PRIVILEGES;
-
--- WSL database user
-CREATE USER vaulthaxor@'%' IDENTIFIED BY 'vaulthaxor';
-GRANT ALL PRIVILEGES ON vaulthaxor.* TO vaulthaxor@'%';
-FLUSH PRIVILEGES;
+CREATE ROLE vaulthaxor LOGIN PASSWORD 'vaulthaxor';
+CREATE DATABASE vaulthaxor OWNER vaulthaxor;
 ```
+and set `DB_ENGINE=postgresql` and the other `DB_*` values in `.env` (see `.env.example`).
 
 ## Setup
 Copy the example .env file, and add correct data.

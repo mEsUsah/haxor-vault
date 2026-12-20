@@ -192,7 +192,8 @@ LOGGING = {
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
+        # postgresql, or mysql until production's .env says DB_ENGINE=postgresql
+        'ENGINE': 'django.db.backends.' + os.getenv('DB_ENGINE', 'mysql'),
         'HOST': os.getenv("DB_HOST"),
         'PORT': os.getenv("DB_PORT"),
         'NAME': os.getenv("DB_DATABASE"),
