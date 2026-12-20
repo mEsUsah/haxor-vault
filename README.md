@@ -136,7 +136,7 @@ On the prod server, as the site user that owns the project directory (restarts `
 ```
 The venv (`venv/`) is always built with uv-managed Python 3.14 in the site user's home, so
 it doesn't depend on the distro's Python; each deploy upgrades it to the latest 3.14 patch.
-One-time setup is described at the top of `deploy.sh` (build deps, uv, sudoers rule for
+One-time setup is described at the top of `deploy.sh` (build deps, uv in `/usr/local/bin`, sudoers rule for
 restarting `site-<user>.service`).
 
 # Cleanup / Uninstalling

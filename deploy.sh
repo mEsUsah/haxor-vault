@@ -14,7 +14,9 @@
 #
 # One-time prerequisites:
 #   - build deps (as admin):  sudo apt-get install build-essential pkg-config default-libmysqlclient-dev
-#   - uv for the site user (as that user):  curl -LsSf https://astral.sh/uv/install.sh | sh
+#   - uv, system-wide (as admin; each site user still gets its own Pythons and cache):
+#       curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+#     (or per site user, as that user: curl -LsSf https://astral.sh/uv/install.sh | sh)
 #   - allow the restart (as admin, via visudo -f /etc/sudoers.d/site-<user>):
 #       <user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart site-<user>.service
 set -Eeuo pipefail
@@ -50,10 +52,16 @@ main() {
     [[ $site_user == "$(stat -c %U "$project_root")" ]] \
         || fail "run as the site user that owns $project_root ($(stat -c %U "$project_root")), not $site_user."
 
-    export PATH="$HOME/.local/bin:$PATH"
-    systemctl cat "$service" >/dev/null 2>&1 || fail "systemd unit $service not found."
-    command -v uv >/dev/null || fail "uv is not installed for $site_user. See the prerequisites at the top of $0."
+    # Deploy tools may run this with another user's HOME (e.g. sudo without -H) or a
+    # minimal PATH. git (config, SSH keys) and uv (Pythons, cache)
+    # use HOME, so use the real one.
+    local user_home
+    user_home="$(getent passwd "$site_user" | cut -d: -f6)"
+    [[ -n $user_home ]] || fail "could not look up the home directory of $site_user."
+    export HOME="$user_home"
+    export PATH="$HOME/.local/bin:$HOME/.cargo/bin:${XDG_BIN_HOME:+$XDG_BIN_HOME:}$PATH:/usr/local/bin:/usr/bin:/bin:/snap/bin"
 
+    # Pull first (before the other checks), so a fixed deploy.sh can always reach the server
     if ! $pulled; then
         local before
         before="$(git hash-object deploy.sh)"
@@ -64,6 +72,11 @@ main() {
             exec "$project_root/deploy.sh" --pulled "$@"
         fi
     fi
+
+    systemctl cat "$service" >/dev/null 2>&1 || fail "systemd unit $service not found."
+    command -v uv >/dev/null \
+        || fail "uv not found for $site_user (HOME=$HOME, PATH=$PATH). See the prerequisites at the top of $0."
+    echo "Using $(command -v uv) ($(uv --version)), HOME=$HOME"
 
     # Install, or upgrade to the latest patch release of, uv-managed Python
     uv python install "$PYTHON_VERSION"
