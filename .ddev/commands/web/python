@@ -1,0 +1,5 @@
+#!/bin/bash
+## Description: Run Python 3.14 from the project venv
+## Usage: python [args]
+## Example: "ddev python --version"
+cd /var/www/html && exec .venv/bin/python "$@"

@@ -32,6 +32,12 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
     'vault.haxor.no',
     'vault.haxor.test',
+    'vault.haxor.no.ddev.site',
+]
+
+# ddev's router terminates TLS, so Django sees plain HTTP behind it
+CSRF_TRUSTED_ORIGINS = [
+    'https://vault.haxor.no.ddev.site',
 ]
 
 INSTALLED_APPS = [

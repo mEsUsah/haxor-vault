@@ -3,7 +3,30 @@ Simple webapp for storing encrypted credentials using client-side encryption,
 and client-side hasing of password for authentication.
 
 
-# Getting Started
+# Getting Started (ddev)
+The recommended local setup is [ddev](https://ddev.com): Python 3.14 (installed with uv), Node 22 and MySQL 8.4.
+
+```bash
+# Create .env (DB_HOST/DB_DATABASE/DB_USER/DB_PASSWORD = db/db/db/db, DEBUG/DEV_MODE = True)
+cp .env.example .env
+vim .env
+
+# Build and start. The post-start hook creates .venv, installs Python + npm deps
+# and runs migrations; Django runserver and Vite run as ddev daemons.
+ddev start
+
+# Create superuser account
+ddev manage createsuperuser
+```
+
+* Site: https://vault.haxor.no.ddev.site (Vite HMR on :5173)
+* Outgoing mail is captured by Mailpit: `ddev mailpit` (use `EMAIL_HOST=localhost`, `EMAIL_PORT=1025`, `EMAIL_USE_TLS=False`)
+* `ddev manage <cmd>` runs manage.py, `ddev python` runs the venv's Python, `ddev ssh` gets a shell with the venv active
+* Server logs: `ddev logs` (Django and Vite output), `/var/log/django/vault.haxor.no/` inside the container
+* After changing requirements.txt or package.json: `ddev restart`
+
+
+# Getting Started (without ddev)
 ## Installation
 ```bash
 # Install build essentials (Linux Debian/Ubuntu)
@@ -106,11 +129,14 @@ uwsgi --socket vaulthaxor.sock  --module vaulthaxor.wsgi --chmod-socket=666
 ```
 
 ## Deploy new commits
-On prod server:
+On the prod server, as the site user that owns the project directory (restarts `site-<user>.service`, i.e. `site-haxorvault.service`):
 ```bash
-sudo -u www-data git pull
-sudo supervisorctl restart vault_haxor
+./deploy.sh                 # git pull, deps, migrate, restart
+./deploy.sh --rebuild-venv  # force a fresh venv, e.g. after an Ubuntu upgrade
 ```
+The venv (`venv/`) is always built with Python 3.14 from uv, installed in the site user's
+home, so it does not depend on the distro's Python. One-time setup is described at the
+top of `deploy.sh` (install uv, build deps, sudoers rule for restarting `site-<user>.service`).
 
 # Cleanup / Uninstalling
 ## Uninstall 
@@ -120,7 +146,7 @@ deactivate
 
 ## Update Python dependency list
 ```bash
-pip freeze > requirements.txt
+ddev exec uv pip freeze > requirements.txt
 ```
 
 # Resourcese

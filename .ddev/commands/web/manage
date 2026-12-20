@@ -1,0 +1,5 @@
+#!/bin/bash
+## Description: Run Django's manage.py in the project venv
+## Usage: manage [args]
+## Example: "ddev manage migrate" or "ddev manage createsuperuser"
+cd /var/www/html && exec .venv/bin/python manage.py "$@"

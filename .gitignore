@@ -1,5 +1,8 @@
 node_modules
 venv
+.venv
+venv.new
+venv.prev
 ***/__pycache__
 .env
 static/assets
