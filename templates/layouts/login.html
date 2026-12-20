@@ -17,22 +17,14 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     <meta name="captcha-site-key" content="{{ captcha_site_key }}">
 
-    {% if USE_S3 %}
-        <link rel="stylesheet" href="{% static '' %}{{s3_file_css}}" />
-    {% else %}
-        {% vite %}
-        {% vite 'resources/scss/main.scss' %}
-    {% endif %}
+    {% vite %}
+    {% vite 'resources/scss/main.scss' %}
 
 </head>
 <body>
     {% block content %}
     {% endblock content %}
 
-    {% if USE_S3 %}
-        <script type="module" src="{% static '' %}{{s3_file_js_login}}"></script>
-    {% else %}
-        {% vite 'resources/js/login.ts' %}
-    {% endif %}
+    {% vite 'resources/js/login.ts' %}
 </body>
 </html>

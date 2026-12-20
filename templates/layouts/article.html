@@ -17,12 +17,8 @@
 
 
 
-    {% if USE_S3 %}
-        <link rel="stylesheet" href="{% static '' %}{{s3_file_css}}" />
-    {% else %}
-        {% vite %}
-        {% vite 'resources/scss/main.scss' %}
-    {% endif %}
+    {% vite %}
+    {% vite 'resources/scss/main.scss' %}
 
 </head>
 <body class="body__inside">
@@ -44,10 +40,6 @@
         {% endblock content %}
     </main>
 
-    {% if USE_S3 %}
-        <script type="module" src="{% static '' %}{{s3_file_js}}"></script>
-    {% else %}
-        {% vite 'resources/js/main.ts' %}
-    {% endif %}
+    {% vite 'resources/js/main.ts' %}
 </body>
 </html>

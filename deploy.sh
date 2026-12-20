@@ -9,6 +9,9 @@
 # If venv/ is missing or isn't based on uv-managed 3.14, it is rebuilt beside the live one
 # and swapped in.
 #
+# If the project has a package.json, frontend assets are built on the server (npm ci +
+# npm run prod) and collected into STATIC_ROOT, which the app serves itself (WhiteNoise).
+#
 # Usage: ./deploy.sh [--rebuild-venv]   (force a rebuild, e.g. after an OS upgrade)
 # Exit code: 0 on success, non-zero on any failure (errors go to stderr).
 #
@@ -17,6 +20,8 @@
 #   - uv, system-wide (as admin; each site user still gets its own Pythons and cache):
 #       curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
 #     (or per site user, as that user: curl -LsSf https://astral.sh/uv/install.sh | sh)
+#   - Node.js + npm on the site user's PATH, if the project has a package.json
+#     (e.g. NodeSource or a system-wide install in /usr/local/bin)
 #   - allow the restart (as admin, via visudo -f /etc/sudoers.d/site-<user>):
 #       <user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart site-<user>.service
 set -Eeuo pipefail
@@ -99,10 +104,28 @@ main() {
         uv pip install --python venv/bin/python -r requirements.txt
     fi
 
+    build_assets "$project_root"
+    venv/bin/python manage.py collectstatic --no-input
     venv/bin/python manage.py migrate --no-input
     sudo -n /usr/bin/systemctl restart "$service"
     systemctl is-active --quiet "$service" || fail "$service failed to start, see: journalctl -u $service"
     echo "Deployed $project_root as $service with $(venv/bin/python --version)"
+}
+
+# Build frontend assets with npm, if the project has any. $1: project root
+build_assets() {
+    [[ -f package.json ]] || return 0
+    command -v npm >/dev/null \
+        || fail "npm not found for $(whoami) (PATH=$PATH). See the prerequisites at the top of $0."
+    echo "Building frontend assets with node $(node --version), npm $(npm --version)..."
+    # Build tools are devDependencies: install them even if NODE_ENV=production
+    if [[ -f package-lock.json ]]; then
+        npm ci --include=dev --no-audit --no-fund
+    else
+        npm install --include=dev --no-audit --no-fund
+    fi
+    # django-vite-plugin runs `python3 manage.py ...` during the build: use the venv's Python
+    PATH="$1/venv/bin:$PATH" npm run prod
 }
 
 # Venv is OK only if it runs Python $PYTHON_VERSION from uv's managed installs ($1)

@@ -51,7 +51,6 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'django_vite_plugin',
-    'storages',
 
     'jwtauth.apps.JwtauthConfig',
     'api.apps.ApiConfig',
@@ -62,6 +61,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    # Serves STATIC_ROOT straight from the app server (no S3 / CDN needed)
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -260,35 +261,19 @@ DJANGO_VITE_PLUGIN = {
     'BUILD_DIR': 'static',
 }
 
-## If S3 is activated: Get uploads and static files from S3 bucket
-## Else: Get uploads from MEDIA_ROOT and static files from STATIC_ROOT
-S3_ACTIVATED = os.getenv("S3_ACTIVATED", 'False').lower() in ('true', '1', 't')
-if S3_ACTIVATED:
-    # https://django-storages.readthedocs.io/en/latest/backends/amazon-S3.html
-    STORAGES = {
-        "default": {
-            "BACKEND": "storages.backends.s3.S3Storage",
-            "OPTIONS": {
-                "access_key": os.getenv("S3_KEY"),
-                "secret_key": os.getenv("S3_SECRET"),
-                "bucket_name": os.getenv("S3_BUCKET"),
-                "region_name": os.getenv("S3_REGION"),
-                "endpoint_url": os.getenv("S3_ENDPOINT_URL"),
-                "querystring_auth": False,
-                "file_overwrite": False,
-                'location': 'vault.haxor.no/uploads',
-            },
-        },
-        "staticfiles": {
-            "BACKEND": "storages.backends.s3.S3Storage",
-            "OPTIONS": {
-                "access_key": os.getenv("S3_KEY"),
-                "secret_key": os.getenv("S3_SECRET"),
-                "bucket_name": os.getenv("S3_BUCKET"),
-                "region_name": os.getenv("S3_REGION"),
-                "endpoint_url": os.getenv("S3_ENDPOINT_URL"),
-                "querystring_auth": False,
-                'location': 'vault.haxor.no/static',
-            },
-        },
-    }
+# Static files are served by WhiteNoise from STATIC_ROOT (filled by `collectstatic` on deploy).
+# Compressed storage pre-builds .gz files; Vite's output is already content-hashed, so it's
+# marked immutable and gets a far-future cache header.
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
+def _vite_hashed_asset(path, url):
+    return url.startswith(f"/{STATIC_URL}assets/")
+
+WHITENOISE_IMMUTABLE_FILE_TEST = _vite_hashed_asset

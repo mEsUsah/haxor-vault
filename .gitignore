@@ -1,11 +1,12 @@
-node_modules
-venv
-.venv
-venv.new
-venv.prev
-***/__pycache__
+node_modules/
+venv*/
+.venv/
+__pycache__/
 .env
-static/assets
-staticfiles
 .hotfile
 *.sql
+
+# Build output, generated on deploy (npm run prod, collectstatic)
+static/assets/
+static/.vite/
+staticfiles/

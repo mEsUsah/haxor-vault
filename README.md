@@ -88,7 +88,6 @@ In the .env file set the follownig variables
 ```Dotenv
 DEBUG=True
 DEV_MODE=True
-S3_ACTIVATED=False
 ```
 
 Start services.
@@ -104,14 +103,19 @@ npm run dev
 ```
 
 # Prod
+Static files (Vite build output, icons, favicons) are served by the app itself via
+[WhiteNoise](https://whitenoise.readthedocs.io/) from `staticfiles/`; no S3 bucket is involved.
+`./deploy.sh` builds and collects them on every deploy, but the manual steps are:
+
 ## Build assets
 ```bash
+npm ci
 npm run prod
 ```
 
-## Sync static files to S3 bucket
+## Collect static files into STATIC_ROOT (staticfiles/)
 ```bash
-python3 manage.py collectstatic -v 2 --no-input
+python3 manage.py collectstatic --no-input
 ```
 
 
@@ -120,7 +124,6 @@ In the .env file set the follownig variables
 ```Dotenv
 DEBUG=False
 DEV_MODE=False
-S3_ACTIVATED=True
 ```
 
 ## Runs uWSGI server
@@ -131,12 +134,12 @@ uwsgi --socket vaulthaxor.sock  --module vaulthaxor.wsgi --chmod-socket=666
 ## Deploy new commits
 On the prod server, as the site user that owns the project directory (restarts `site-<user>.service`, i.e. `site-haxorvault.service`):
 ```bash
-./deploy.sh                 # git pull, deps, migrate, restart
+./deploy.sh                 # git pull, deps, build assets, collectstatic, migrate, restart
 ./deploy.sh --rebuild-venv  # force a fresh venv, e.g. after an Ubuntu upgrade
 ```
 The venv (`venv/`) is always built with uv-managed Python 3.14 in the site user's home, so
 it doesn't depend on the distro's Python; each deploy upgrades it to the latest 3.14 patch.
-One-time setup is described at the top of `deploy.sh` (build deps, uv in `/usr/local/bin`, sudoers rule for
+One-time setup is described at the top of `deploy.sh` (build deps, uv in `/usr/local/bin`, Node.js/npm, sudoers rule for
 restarting `site-<user>.service`).
 
 # Cleanup / Uninstalling
@@ -151,5 +154,5 @@ ddev exec uv pip freeze > requirements.txt
 ```
 
 # Resourcese
-* [django-storages](https://django-storages.readthedocs.io/en/latest/)
+* [WhiteNoise](https://whitenoise.readthedocs.io/)
 * [django-vite-plugin](https://github.com/protibimbok/django-vite-plugin)
