@@ -1,6 +1,6 @@
 # Vault Haxor
 Simple webapp for storing encrypted credentials using client-side encryption,
-and client-side hasing of password for authentication.
+and client-side hashing of password for authentication.
 
 
 # Getting Started (ddev)
@@ -68,7 +68,7 @@ vim .env
 
 Populate DB with tables and base data.
 ```bash
-# Crate DB tables and add basic data
+# Create DB tables and add basic data
 python3 manage.py migrate
 
 # Create superuser account
@@ -77,7 +77,7 @@ python3 manage.py createsuperuser
 
 # Dev
 ## Start developing
-In the .env file set the follownig variables
+In the .env file set the following variables
 ```Dotenv
 DEBUG=True
 DEV_MODE=True
@@ -88,11 +88,11 @@ Start services.
 # start python devserver
 python3 manage.py runserver
 
-# In separte shell
-# NB! Remember to ativate venv in this shell also.
+# In a separate shell
+# NB! Remember to activate the venv in this shell also.
 npm run dev
 
-# The site will be accessable (with live reload) at http://localhost:8000
+# The site will be accessible (with live reload) at http://localhost:8000
 ```
 
 # Prod
@@ -113,16 +113,40 @@ python3 manage.py collectstatic --no-input
 
 
 ## Env. variables
-In the .env file set the follownig variables
+In the .env file set the following variables
 ```Dotenv
 DEBUG=False
 DEV_MODE=False
 ```
 
-## Runs uWSGI server
+## uWSGI server
+On the prod server, uWSGI runs as the site user under systemd, in `site-haxorvault.service`
+(created by sites.haxor.no; see it with `systemctl cat site-haxorvault.service`):
 ```bash
-uwsgi --socket vaulthaxor.sock  --module vaulthaxor.wsgi --chmod-socket=666
+/var/www/vault.haxor.no/venv/bin/uwsgi --master --die-on-term --need-app \
+    --socket /run/site-haxorvault/uwsgi.sock --chmod-socket=660 --vacuum \
+    --chdir /var/www/vault.haxor.no --virtualenv /var/www/vault.haxor.no/venv \
+    --module vaulthaxor.wsgi --processes 1 --threads 4
 ```
+Nginx talks to it with `uwsgi_pass unix:/run/site-haxorvault/uwsgi.sock` and `include uwsgi_params`,
+so Nginx sets `REMOTE_ADDR` to the client's IP address. Only Nginx and the site user may connect
+to the socket. Anyone who can could claim any IP address, and get it banned by fail2ban:
+* `/run/site-haxorvault/` is created by systemd (`RuntimeDirectory=site-haxorvault`, `RuntimeDirectoryMode=0750`), owned by `haxorvault:haxorvault`
+* the socket is `srw-rw----` (`--chmod-socket=660`)
+* `www-data` is the only member of the `haxorvault` group (`getent group haxorvault`)
+
+## fail2ban for failed logins
+Every failed login (login form, `/jwt/v1/token`, and the admin when `DEBUG` is on) appends a line to
+`/var/log/auth-fail/<user>.log`, named after the user the app runs as (see `users/signals.py`
+and `users/authfail.py`). The app never creates the file; if it is missing, a warning is
+logged and the login works as normal (as in ddev). One-time setup, as admin:
+```bash
+sudo install -d -o root -g root -m 0755 /var/log/auth-fail
+sudo install -o haxorvault -g adm -m 0640 /dev/null /var/log/auth-fail/haxorvault.log
+```
+plus the `webapp-auth` filter and jail and the logrotate config from
+https://www.haxor.no/en/article/fail2ban-for-web-app-logins. Restart `site-haxorvault.service`
+afterwards, so the app opens the new file.
 
 ## Deploy new commits
 On the prod server, as the site user that owns the project directory (restarts `site-<user>.service`, i.e. `site-haxorvault.service`):
@@ -146,6 +170,6 @@ deactivate
 ddev exec uv pip freeze > requirements.txt
 ```
 
-# Resourcese
+# Resources
 * [WhiteNoise](https://whitenoise.readthedocs.io/)
 * [django-vite-plugin](https://github.com/protibimbok/django-vite-plugin)
