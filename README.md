@@ -120,32 +120,33 @@ DEV_MODE=False
 ```
 
 ## uWSGI server
-On the prod server, uWSGI runs as the site user under systemd, in `site-haxorvault.service`
-(created by sites.haxor.no; see it with `systemctl cat site-haxorvault.service`):
+On the prod server, uWSGI runs under systemd as the site user, the Linux user that owns
+`/var/www/vault.haxor.no`, in `site-<user>.service` (created by sites.haxor.no):
 ```bash
-/var/www/vault.haxor.no/venv/bin/uwsgi --master --die-on-term --need-app \
-    --socket /run/site-haxorvault/uwsgi.sock --chmod-socket=660 --vacuum \
-    --chdir /var/www/vault.haxor.no --virtualenv /var/www/vault.haxor.no/venv \
-    --module vaulthaxor.wsgi --processes 1 --threads 4
+site_user="$(stat -c %U /var/www/vault.haxor.no)"
+systemctl cat "site-$site_user.service"
 ```
-Nginx talks to it with `uwsgi_pass unix:/run/site-haxorvault/uwsgi.sock` and `include uwsgi_params`,
+It starts uWSGI with `--socket /run/site-<user>/uwsgi.sock --chmod-socket=660 --module vaulthaxor.wsgi`.
+Nginx talks to it with `uwsgi_pass unix:/run/site-<user>/uwsgi.sock` and `include uwsgi_params`,
 so Nginx sets `REMOTE_ADDR` to the client's IP address. Only Nginx and the site user may connect
 to the socket. Anyone who can could claim any IP address, and get it banned by fail2ban:
-* `/run/site-haxorvault/` is created by systemd (`RuntimeDirectory=site-haxorvault`, `RuntimeDirectoryMode=0750`), owned by `haxorvault:haxorvault`
+* `/run/site-<user>/` is created by systemd (`RuntimeDirectory=site-<user>`, `RuntimeDirectoryMode=0750`), owned by the site user and group
 * the socket is `srw-rw----` (`--chmod-socket=660`)
-* `www-data` is the only member of the `haxorvault` group (`getent group haxorvault`)
+* `www-data` is the only member of the site user's group (`getent group "$site_user"`)
 
 ## fail2ban for failed logins
 Every failed login (login form, `/jwt/v1/token`, and the admin when `DEBUG` is on) appends a line to
-`/var/log/auth-fail/<user>.log`, named after the user the app runs as (see `users/signals.py`
-and `users/authfail.py`). The app never creates the file; if it is missing, a warning is
-logged and the login works as normal (as in ddev). One-time setup, as admin:
+`/var/log/auth-fail/<user>.log`. The app names the file after the user it runs as (see
+`users/authfail.py` and `users/signals.py`), so nothing is configured per site. The app never
+creates the file; if it is missing, a warning is logged and the login works as normal (as in ddev).
+One-time setup, as admin:
 ```bash
+site_user="$(stat -c %U /var/www/vault.haxor.no)"
 sudo install -d -o root -g root -m 0755 /var/log/auth-fail
-sudo install -o haxorvault -g adm -m 0640 /dev/null /var/log/auth-fail/haxorvault.log
+sudo install -o "$site_user" -g adm -m 0640 /dev/null "/var/log/auth-fail/$site_user.log"
 ```
 plus the `webapp-auth` filter and jail and the logrotate config from
-https://www.haxor.no/en/article/fail2ban-for-web-app-logins. Restart `site-haxorvault.service`
+https://www.haxor.no/en/article/fail2ban-for-web-app-logins. Restart `site-<user>.service`
 afterwards, so the app opens the new file.
 
 ## Deploy new commits
